@@ -1,0 +1,25 @@
+{
+  "name": "ytconvert",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YouTube to MP3 converter with interactive waveform trimmer (personal use)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "test": "npm run test -w server && npm run test -w client",
+    "setup:ytdlp": "bash scripts/setup-ytdlp.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

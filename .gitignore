@@ -1,0 +1,10 @@
+node_modules/
+dist/
+server/dist/
+client/dist/
+storage/
+bin/yt-dlp
+.env
+*.log
+.DS_Store
+coverage/
