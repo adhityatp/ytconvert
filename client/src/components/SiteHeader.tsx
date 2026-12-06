@@ -1,7 +1,11 @@
-import { AudioWaveform, ShieldCheck } from "lucide-react";
+import { AudioWaveform, Moon, ShieldCheck, Sun } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTheme } from "../store/theme";
 
 export function SiteHeader() {
+  const theme = useTheme((state) => state.theme);
+  const toggleTheme = useTheme((state) => state.toggle);
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#07070d]/75 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -24,6 +28,19 @@ export function SiteHeader() {
             <ShieldCheck className="h-3.5 w-3.5" />
             Untuk penggunaan pribadi
           </span>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:bg-white/10 hover:text-white"
+            aria-label={`Aktifkan tema ${theme === "dark" ? "terang" : "gelap"}`}
+            title={`Aktifkan tema ${theme === "dark" ? "terang" : "gelap"}`}
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
           <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-zinc-400">
             MP3
           </span>

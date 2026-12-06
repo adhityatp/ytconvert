@@ -4,6 +4,33 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#08080f" />
+    <script>
+      (function () {
+        try {
+          var key = "ytconvert:theme";
+          var theme = localStorage.getItem(key);
+          if (theme !== "dark" && theme !== "light") {
+            theme =
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          }
+          document.documentElement.classList.toggle("light", theme === "light");
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              theme === "light" ? "#f5f5fa" : "#08080f",
+            );
+          }
+        } catch (error) {
+          // Keep the default dark theme.
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Potong audio YouTube dengan presisi menggunakan waveform interaktif, lalu unduh potongan MP3. Untuk penggunaan pribadi."

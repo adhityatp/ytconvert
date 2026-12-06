@@ -6,16 +6,20 @@ import { config } from "./config.js";
 import { HttpError } from "./lib/errors.js";
 import healthRouter from "./routes/health.js";
 import jobsRouter from "./routes/jobs.js";
+import sessionRouter from "./routes/session.js";
 import tracksRouter from "./routes/tracks.js";
 import trimsRouter from "./routes/trims.js";
+import { sessionMiddleware } from "./services/sessions.js";
 
 export function createApp(): express.Express {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", true);
 
+  app.use(sessionMiddleware);
   app.use(express.json({ limit: "1mb" }));
 
+  app.use("/api/session", sessionRouter);
   app.use("/api/health", healthRouter);
   app.use("/api/jobs", jobsRouter);
   app.use("/api/tracks", tracksRouter);

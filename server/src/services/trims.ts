@@ -7,6 +7,7 @@ const generateId = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 18);
 
 export interface StoredTrim extends TrimResult {
   filePath: string;
+  sessionId: string;
 }
 
 const trims = new Map<string, StoredTrim>();
@@ -18,6 +19,7 @@ export function addTrim(input: {
   start: number;
   end: number;
   sizeBytes: number;
+  sessionId: string;
 }): StoredTrim {
   const id = generateId();
   const now = Date.now();
@@ -32,19 +34,23 @@ export function addTrim(input: {
     downloadUrl: `/api/trims/${id}/file`,
     expiresAt: now + config.trimTtlMs,
     filePath: input.filePath,
+    sessionId: input.sessionId,
   };
   trims.set(id, trim);
   return trim;
 }
 
 export function toPublicTrim(trim: StoredTrim): TrimResult {
-  const { filePath: _filePath, ...publicTrim } = trim;
+  const { filePath: _filePath, sessionId: _sessionId, ...publicTrim } = trim;
   return publicTrim;
 }
 
-export function getTrim(id: string): StoredTrim | undefined {
+export function getTrim(
+  id: string,
+  sessionId: string,
+): StoredTrim | undefined {
   const trim = trims.get(id);
-  if (!trim) return undefined;
+  if (!trim || trim.sessionId !== sessionId) return undefined;
   if (trim.expiresAt <= Date.now()) {
     void removeTrim(id);
     return undefined;

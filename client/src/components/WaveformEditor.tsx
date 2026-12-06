@@ -22,11 +22,30 @@ import { useJob } from "../hooks/useJob";
 import { api, audioUrl, downloadUrl } from "../lib/api";
 import { formatTime, formatTimePrecise } from "../lib/format";
 import { getAudioElement } from "../store/player";
+import { useTheme, type Theme } from "../store/theme";
 import { toast } from "../store/toast";
 import { JobProgress } from "./JobProgress";
 import { TimeField } from "./TimeField";
 
 const MIN_CLIP = 0.5;
+
+function waveformColors(theme: Theme): {
+  wave: string;
+  cursor: string;
+  region: string;
+} {
+  return theme === "light"
+    ? {
+        wave: "rgba(71, 85, 105, 0.28)",
+        cursor: "#334155",
+        region: "rgba(124, 58, 237, 0.16)",
+      }
+    : {
+        wave: "rgba(148, 163, 184, 0.24)",
+        cursor: "#f4f4f5",
+        region: "rgba(139, 92, 246, 0.18)",
+      };
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -43,6 +62,9 @@ function triggerDownload(trim: TrimResult): void {
 }
 
 export function WaveformEditor({ track }: { track: Track }) {
+  const theme = useTheme((state) => state.theme);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
   const containerRef = useRef<HTMLDivElement>(null);
   const waveSurferRef = useRef<WaveSurfer | null>(null);
   const regionsRef = useRef<RegionsPlugin | null>(null);
@@ -107,6 +129,7 @@ export function WaveformEditor({ track }: { track: Track }) {
     setLoadError(null);
 
     const regions = RegionsPlugin.create();
+    const colors = waveformColors(themeRef.current);
     const gradientCanvas = document.createElement("canvas");
     const context = gradientCanvas.getContext("2d");
     let progressColor: string | CanvasGradient = "#a78bfa";
@@ -125,9 +148,9 @@ export function WaveformEditor({ track }: { track: Track }) {
       peaks: [track.peaks],
       duration: track.duration,
       height: 168,
-      waveColor: "rgba(148, 163, 184, 0.24)",
+      waveColor: colors.wave,
       progressColor,
-      cursorColor: "#f4f4f5",
+      cursorColor: colors.cursor,
       cursorWidth: 2,
       barWidth: 2,
       barGap: 2,
@@ -162,7 +185,7 @@ export function WaveformEditor({ track }: { track: Track }) {
           id: "selection",
           start: 0,
           end: loadedDuration,
-          color: "rgba(139, 92, 246, 0.18)",
+          color: waveformColors(themeRef.current).region,
           drag: false,
           resize: true,
           minLength: MIN_CLIP,
@@ -222,6 +245,19 @@ export function WaveformEditor({ track }: { track: Track }) {
       audio.pause();
     };
   }, [track.id, track.duration, track.peaks]);
+
+  // Keep the waveform canvas readable when the theme changes without
+  // destroying the current selection/playback state.
+  useEffect(() => {
+    const wavesurfer = waveSurferRef.current;
+    if (!wavesurfer) return;
+    const colors = waveformColors(theme);
+    wavesurfer.setOptions({
+      waveColor: colors.wave,
+      cursorColor: colors.cursor,
+    });
+    regionRef.current?.setOptions({ color: colors.region });
+  }, [theme]);
 
   const togglePlay = useCallback(() => {
     const ws = waveSurferRef.current;

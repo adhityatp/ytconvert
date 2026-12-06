@@ -1,15 +1,23 @@
 import { customAlphabet } from "nanoid";
-import type { Job, JobKind, JobStatus, TrimResult } from "../../../shared/types.js";
+import type { Job, JobKind, TrimResult } from "../../../shared/types.js";
 import { config } from "../config.js";
 
 const generateId = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 16);
 
-const jobs = new Map<string, Job>();
+export interface StoredJob extends Job {
+  sessionId: string;
+}
+
+const jobs = new Map<string, StoredJob>();
 const jobTimers = new Map<string, NodeJS.Timeout>();
 
-export function createJob(kind: JobKind, message: string): Job {
+export function createJob(
+  kind: JobKind,
+  message: string,
+  sessionId: string,
+): StoredJob {
   const now = Date.now();
-  const job: Job = {
+  const job: StoredJob = {
     id: generateId(),
     kind,
     status: "queued",
@@ -17,16 +25,33 @@ export function createJob(kind: JobKind, message: string): Job {
     message,
     createdAt: now,
     updatedAt: now,
+    sessionId,
   };
   jobs.set(job.id, job);
   return job;
 }
 
-export function getJob(id: string): Job | undefined {
+export function getJob(id: string): StoredJob | undefined {
   return jobs.get(id);
 }
 
-export function updateJob(id: string, patch: Partial<Job>): Job | undefined {
+export function getJobForSession(
+  id: string,
+  sessionId: string,
+): StoredJob | undefined {
+  const job = jobs.get(id);
+  return job?.sessionId === sessionId ? job : undefined;
+}
+
+export function toPublicJob(job: StoredJob): Job {
+  const { sessionId: _sessionId, ...publicJob } = job;
+  return publicJob;
+}
+
+export function updateJob(
+  id: string,
+  patch: Partial<Job>,
+): StoredJob | undefined {
   const job = jobs.get(id);
   if (!job) return undefined;
   Object.assign(job, patch, { updatedAt: Date.now() });

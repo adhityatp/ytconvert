@@ -20,6 +20,7 @@ export async function runTrim(
   track: StoredTrack,
   start: number,
   end: number,
+  sessionId: string,
 ): Promise<void> {
   const outputPath = path.join(dirs.tmp, `trim-${jobId}.mp3`);
 
@@ -54,6 +55,7 @@ export async function runTrim(
       start,
       end,
       sizeBytes: stat.size,
+      sessionId,
     });
 
     attachTrim(jobId, {

@@ -14,9 +14,46 @@
   --color-cyan-glow: #22d3ee;
 }
 
+:root {
+  --bg: #07070d;
+  --fg: #e7e7f0;
+  --muted: #9a9ab0;
+  --border: rgb(255 255 255 / 0.08);
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-strong: rgb(255 255 255 / 0.1);
+  --input-bg: rgb(255 255 255 / 0.04);
+  --input-bg-focus: rgb(255 255 255 / 0.06);
+  --glass-top: rgb(255 255 255 / 0.055);
+  --glass-bottom: rgb(255 255 255 / 0.025);
+  --scroll-thumb: rgb(255 255 255 / 0.12);
+  --scroll-thumb-hover: rgb(255 255 255 / 0.2);
+  --range-track: rgba(255, 255, 255, 0.1);
+  --skeleton-a: rgb(255 255 255 / 0.04);
+  --skeleton-b: rgb(255 255 255 / 0.09);
+}
+
+html.light {
+  color-scheme: light;
+  --bg: #f5f5fa;
+  --fg: #1f1f2e;
+  --muted: #5c5c70;
+  --border: rgb(15 23 42 / 0.1);
+  --surface: rgb(15 23 42 / 0.05);
+  --surface-strong: rgb(15 23 42 / 0.09);
+  --input-bg: rgb(255 255 255 / 0.82);
+  --input-bg-focus: #ffffff;
+  --glass-top: rgb(255 255 255 / 0.86);
+  --glass-bottom: rgb(255 255 255 / 0.64);
+  --scroll-thumb: rgb(15 23 42 / 0.18);
+  --scroll-thumb-hover: rgb(15 23 42 / 0.28);
+  --range-track: rgba(15, 23, 42, 0.12);
+  --skeleton-a: rgb(15 23 42 / 0.05);
+  --skeleton-b: rgb(15 23 42 / 0.1);
+}
+
 @layer base {
   * {
-    border-color: rgb(255 255 255 / 0.08);
+    border-color: var(--border);
   }
 
   html {
@@ -27,11 +64,14 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--color-ink-950);
-    color: #e7e7f0;
+    background-color: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
   }
 
   ::selection {
@@ -82,23 +122,18 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgb(255 255 255 / 0.12);
+    background: var(--scroll-thumb);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgb(255 255 255 / 0.2);
+    background: var(--scroll-thumb-hover);
   }
 }
 
 @layer components {
   .glass-card {
-    background:
-      linear-gradient(
-        180deg,
-        rgb(255 255 255 / 0.055),
-        rgb(255 255 255 / 0.025)
-      );
-    border: 1px solid rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+    border: 1px solid var(--border);
     backdrop-filter: blur(16px);
   }
 
@@ -165,26 +200,26 @@
   }
 
   .btn-secondary {
-    background: rgb(255 255 255 / 0.06);
-    border-color: rgb(255 255 255 / 0.1);
-    color: #e7e7f0;
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--fg);
   }
   .btn-secondary:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.1);
+    background: var(--surface-strong);
   }
 
   .btn-ghost {
     background: transparent;
-    color: #a1a1b5;
+    color: var(--muted);
   }
   .btn-ghost:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.06);
-    color: #ffffff;
+    background: var(--surface);
+    color: var(--fg);
   }
 
   .input-shell {
-    background: rgb(255 255 255 / 0.04);
-    border: 1px solid rgb(255 255 255 / 0.1);
+    background: var(--input-bg);
+    border: 1px solid var(--border);
     transition:
       border-color 150ms ease,
       box-shadow 150ms ease,
@@ -193,11 +228,11 @@
   .input-shell:focus-within {
     border-color: rgb(167 139 250 / 0.6);
     box-shadow: 0 0 0 4px rgb(139 92 246 / 0.12);
-    background: rgb(255 255 255 / 0.06);
+    background: var(--input-bg-focus);
   }
 
   .text-muted {
-    color: #9a9ab0;
+    color: var(--muted);
   }
 
   .mono {
@@ -286,10 +321,201 @@
 .skeleton {
   background: linear-gradient(
     90deg,
-    rgb(255 255 255 / 0.04) 0%,
-    rgb(255 255 255 / 0.09) 50%,
-    rgb(255 255 255 / 0.04) 100%
+    var(--skeleton-a) 0%,
+    var(--skeleton-b) 50%,
+    var(--skeleton-a) 100%
   );
   background-size: 800px 100%;
   animation: shimmer 1.6s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Light theme overrides                                               */
+/* ------------------------------------------------------------------ */
+
+html.light .accent-text {
+  background-image: linear-gradient(120deg, #7c3aed 0%, #4f46e5 45%, #0891b2 100%);
+}
+
+html.light .glass-card {
+  box-shadow: 0 18px 50px -32px rgb(15 23 42 / 0.28);
+}
+
+/* Text */
+html.light [class~="text-white"] {
+  color: #18181b;
+}
+html.light [class~="text-zinc-100"] {
+  color: #27272a;
+}
+html.light [class~="text-zinc-200"] {
+  color: #3f3f46;
+}
+html.light [class~="text-zinc-300"] {
+  color: #52525b;
+}
+html.light [class~="text-zinc-400"] {
+  color: #52525b;
+}
+html.light [class~="text-zinc-500"] {
+  color: #71717a;
+}
+html.light [class~="text-zinc-600"] {
+  color: #71717a;
+}
+html.light [class~="text-zinc-700"] {
+  color: #a1a1aa;
+}
+
+html.light [class~="text-violet-100/80"] {
+  color: #5b21b6;
+}
+html.light [class~="text-violet-200"] {
+  color: #6d28d9;
+}
+html.light [class~="text-violet-200/80"] {
+  color: #7c3aed;
+}
+html.light [class~="text-violet-300"] {
+  color: #7c3aed;
+}
+html.light [class~="text-cyan-200"] {
+  color: #0e7490;
+}
+html.light [class~="text-cyan-300"] {
+  color: #0891b2;
+}
+html.light [class~="text-emerald-100"] {
+  color: #065f46;
+}
+html.light [class~="text-emerald-200"] {
+  color: #047857;
+}
+html.light [class~="text-emerald-200/70"] {
+  color: #047857;
+}
+html.light [class~="text-emerald-300"] {
+  color: #059669;
+}
+html.light [class~="text-emerald-400/80"] {
+  color: #059669;
+}
+html.light [class~="text-rose-100"] {
+  color: #9f1239;
+}
+html.light [class~="text-rose-200"] {
+  color: #be123c;
+}
+html.light [class~="text-rose-200/85"] {
+  color: #be123c;
+}
+html.light [class~="text-rose-300"] {
+  color: #e11d48;
+}
+html.light [class~="text-amber-100"] {
+  color: #92400e;
+}
+html.light [class~="text-amber-100/75"] {
+  color: #92400e;
+}
+html.light [class~="text-amber-200/60"] {
+  color: #b45309;
+}
+
+/* Keep white text/icons on dark media overlays */
+html.light [class~="bg-black/45"] [class~="text-white"],
+html.light [class~="bg-black/45"] [class~="fill-white"] {
+  color: #ffffff;
+  fill: #ffffff;
+}
+html.light [class~="bg-black/70"] [class~="text-rose-200"] {
+  color: #fecdd3;
+}
+
+/* Surfaces */
+html.light [class~="bg-[#07070d]/75"] {
+  background-color: rgb(250 250 252 / 0.86);
+}
+html.light [class~="bg-[#0a0a14]"] {
+  background-color: #fbfbfe;
+}
+html.light [class~="bg-white/[0.02]"],
+html.light [class~="bg-white/[0.03]"],
+html.light [class~="bg-white/[0.04]"],
+html.light [class~="bg-white/[0.05]"],
+html.light [class~="bg-white/[0.06]"],
+html.light [class~="bg-white/[0.07]"] {
+  background-color: rgb(15 23 42 / 0.04);
+}
+html.light [class~="bg-white/[0.09]"] {
+  background-color: #ffffff;
+}
+html.light [class~="bg-white/5"] {
+  background-color: rgb(15 23 42 / 0.06);
+}
+html.light [class~="bg-white/10"] {
+  background-color: rgb(15 23 42 / 0.1);
+}
+html.light [class~="bg-black/20"] {
+  background-color: rgb(255 255 255 / 0.55);
+}
+html.light [class~="bg-black/25"] {
+  background-color: rgb(255 255 255 / 0.75);
+}
+html.light [class~="bg-black/30"] {
+  background-color: rgb(15 23 42 / 0.06);
+}
+
+/* Borders */
+html.light [class~="border-white/10"],
+html.light [class~="border-white/15"],
+html.light [class~="border-white/[0.06]"] {
+  border-color: rgb(15 23 42 / 0.12);
+}
+html.light [class~="border-white/25"] {
+  border-color: rgb(15 23 42 / 0.2);
+}
+html.light [class~="border-violet-400/15"],
+html.light [class~="border-violet-400/20"],
+html.light [class~="border-violet-400/25"] {
+  border-color: rgb(124 58 237 / 0.25);
+}
+html.light [class~="border-emerald-400/20"],
+html.light [class~="border-emerald-400/25"] {
+  border-color: rgb(5 150 105 / 0.25);
+}
+html.light [class~="border-rose-400/20"],
+html.light [class~="border-rose-400/25"] {
+  border-color: rgb(225 29 72 / 0.25);
+}
+html.light [class~="border-amber-400/25"] {
+  border-color: rgb(217 119 6 / 0.3);
+}
+html.light [class~="border-cyan-400/20"] {
+  border-color: rgb(8 145 178 / 0.25);
+}
+
+/* Interactive hover variants */
+html.light [class~="hover:text-white"] {
+  color: #18181b;
+}
+html.light [class~="hover:text-zinc-200"] {
+  color: #3f3f46;
+}
+html.light [class~="hover:text-violet-200"] {
+  color: #6d28d9;
+}
+html.light [class~="hover:bg-white/5"],
+html.light [class~="hover:bg-white/[0.04]"] {
+  background-color: rgb(15 23 42 / 0.05);
+}
+html.light [class~="hover:bg-white/10"],
+html.light [class~="hover:bg-white/[0.05]"] {
+  background-color: rgb(15 23 42 / 0.08);
+}
+html.light [class~="hover:border-white/15"] {
+  border-color: rgb(15 23 42 / 0.15);
+}
+html.light [class~="hover:border-white/25"] {
+  border-color: rgb(15 23 42 / 0.25);
 }

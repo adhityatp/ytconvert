@@ -1,6 +1,7 @@
 import { Router } from "express";
 import fs from "node:fs";
 import { HttpError } from "../lib/errors.js";
+import { getSessionId } from "../services/sessions.js";
 import { getTrim, removeTrim, toPublicTrim } from "../services/trims.js";
 
 const router = Router();
@@ -17,7 +18,7 @@ function contentDisposition(fileName: string): string {
 }
 
 router.get("/:id", (req, res) => {
-  const trim = getTrim(req.params.id);
+  const trim = getTrim(req.params.id, getSessionId(res));
   if (!trim) {
     throw new HttpError(404, "Hasil potongan tidak ditemukan atau sudah kedaluwarsa.");
   }
@@ -25,7 +26,7 @@ router.get("/:id", (req, res) => {
 });
 
 router.get("/:id/file", (req, res, next) => {
-  const trim = getTrim(req.params.id);
+  const trim = getTrim(req.params.id, getSessionId(res));
   if (!trim) {
     throw new HttpError(404, "Hasil potongan tidak ditemukan atau sudah kedaluwarsa.");
   }

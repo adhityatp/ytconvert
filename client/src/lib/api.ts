@@ -34,6 +34,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  ensureSession(): Promise<void> {
+    return request<{ ok: boolean }>("/api/session").then(() => undefined);
+  },
+
   health(): Promise<HealthInfo> {
     return request<HealthInfo>("/api/health");
   },

@@ -8,6 +8,7 @@ const generateId = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 14);
 
 export interface StoredTrack extends Track {
   filePath: string;
+  sessionId: string;
 }
 
 const tracks = new Map<string, StoredTrack>();
@@ -17,23 +18,31 @@ function isExpired(track: StoredTrack): boolean {
 }
 
 export function toPublicTrack(track: StoredTrack): Track {
-  const { filePath: _filePath, ...publicTrack } = track;
+  const { filePath: _filePath, sessionId: _sessionId, ...publicTrack } = track;
   return publicTrack;
 }
 
-export function listTracks(): Track[] {
+export function listTracks(sessionId: string): Track[] {
   const now = Date.now();
   return [...tracks.values()]
-    .filter((track) => track.expiresAt > now)
+    .filter((track) => track.sessionId === sessionId && track.expiresAt > now)
     .sort((a, b) => b.createdAt - a.createdAt)
     .map(toPublicTrack);
 }
 
-export function getStoredTrack(id: string): StoredTrack | undefined {
+async function removeTrack(track: StoredTrack): Promise<void> {
+  tracks.delete(track.id);
+  await fs.rm(track.filePath, { force: true });
+}
+
+export function getStoredTrack(
+  id: string,
+  sessionId: string,
+): StoredTrack | undefined {
   const track = tracks.get(id);
-  if (!track) return undefined;
+  if (!track || track.sessionId !== sessionId) return undefined;
   if (isExpired(track)) {
-    void deleteTrack(id);
+    void removeTrack(track);
     return undefined;
   }
   return track;
@@ -53,6 +62,7 @@ export async function registerTrack(input: {
   source: TrackSource;
   bitrate: number | null;
   peaks: number[];
+  sessionId: string;
 }): Promise<StoredTrack> {
   const id = generateId();
   const filePath = path.join(dirs.tracks, `${id}.mp3`);
@@ -81,17 +91,20 @@ export async function registerTrack(input: {
     createdAt: now,
     expiresAt: now + config.trackTtlMs,
     filePath,
+    sessionId: input.sessionId,
   };
 
   tracks.set(id, track);
   return track;
 }
 
-export async function deleteTrack(id: string): Promise<boolean> {
+export async function deleteTrack(
+  id: string,
+  sessionId: string,
+): Promise<boolean> {
   const track = tracks.get(id);
-  if (!track) return false;
-  tracks.delete(id);
-  await fs.rm(track.filePath, { force: true });
+  if (!track || track.sessionId !== sessionId) return false;
+  await removeTrack(track);
   return true;
 }
 
@@ -99,8 +112,7 @@ export async function sweepTracks(): Promise<void> {
   const now = Date.now();
   for (const track of [...tracks.values()]) {
     if (track.expiresAt <= now) {
-      tracks.delete(track.id);
-      await fs.rm(track.filePath, { force: true });
+      await removeTrack(track);
     }
   }
 }

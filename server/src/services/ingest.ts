@@ -23,6 +23,7 @@ function assertDuration(duration: number): void {
 export async function runYouTubeIngest(
   jobId: string,
   url: string,
+  sessionId: string,
 ): Promise<void> {
   const workDir = path.join(dirs.tmp, `ingest-${jobId}`);
 
@@ -72,6 +73,7 @@ export async function runYouTubeIngest(
       source: "youtube",
       bitrate: probe.bitrate,
       peaks,
+      sessionId,
     });
 
     updateJob(jobId, {
@@ -99,6 +101,7 @@ export async function runUploadIngest(
   jobId: string,
   uploadPath: string,
   originalName: string,
+  sessionId: string,
 ): Promise<void> {
   const outputPath = path.join(dirs.tmp, `upload-${jobId}.mp3`);
 
@@ -140,6 +143,7 @@ export async function runUploadIngest(
       source: "upload",
       bitrate: probe.bitrate,
       peaks,
+      sessionId,
     });
 
     updateJob(jobId, {

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { dirs } from "../config.js";
 import { sweepJobs } from "./jobs.js";
+import { sweepSessions } from "./sessions.js";
 import { sweepTracks, getAllStoredTracks } from "./tracks.js";
 import { sweepTrims } from "./trims.js";
 
@@ -72,6 +73,7 @@ async function sweepStaleDirectory(
 }
 
 export async function sweepAll(): Promise<void> {
+  sweepSessions();
   await Promise.allSettled([
     sweepTracks(),
     sweepTrims(),

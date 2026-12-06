@@ -11,7 +11,8 @@ import {
   validateTrimRange,
   youtubeRequestSchema,
 } from "../lib/validation.js";
-import { enqueue, createJob } from "../services/jobs.js";
+import { enqueue, createJob, toPublicJob } from "../services/jobs.js";
+import { getSessionId } from "../services/sessions.js";
 import { runTrim } from "../services/trim-runner.js";
 import { runUploadIngest, runYouTubeIngest } from "../services/ingest.js";
 import {
@@ -79,7 +80,7 @@ const upload = multer({
 const router = Router();
 
 router.get("/", (_req, res) => {
-  res.json({ tracks: listTracks() });
+  res.json({ tracks: listTracks(getSessionId(res)) });
 });
 
 router.post("/youtube", (req, res) => {
@@ -96,10 +97,11 @@ router.post("/youtube", (req, res) => {
     );
   }
 
-  const job = createJob("ingest", "Menambahkan ke antrean...");
-  enqueue(() => runYouTubeIngest(job.id, url));
+  const sessionId = getSessionId(res);
+  const job = createJob("ingest", "Menambahkan ke antrean...", sessionId);
+  enqueue(() => runYouTubeIngest(job.id, url, sessionId));
 
-  res.status(202).json({ job });
+  res.status(202).json({ job: toPublicJob(job) });
 });
 
 router.post("/upload", upload.single("file"), (req, res) => {
@@ -108,14 +110,17 @@ router.post("/upload", upload.single("file"), (req, res) => {
     throw new HttpError(400, "File audio wajib dipilih.");
   }
 
-  const job = createJob("ingest", "Menambahkan file ke antrean...");
-  enqueue(() => runUploadIngest(job.id, file.path, file.originalname));
+  const sessionId = getSessionId(res);
+  const job = createJob("ingest", "Menambahkan file ke antrean...", sessionId);
+  enqueue(() =>
+    runUploadIngest(job.id, file.path, file.originalname, sessionId),
+  );
 
-  res.status(202).json({ job });
+  res.status(202).json({ job: toPublicJob(job) });
 });
 
 router.get("/:id", (req, res) => {
-  const track = getStoredTrack(req.params.id);
+  const track = getStoredTrack(req.params.id, getSessionId(res));
   if (!track) {
     throw new HttpError(404, "Track tidak ditemukan atau sudah kedaluwarsa.");
   }
@@ -123,7 +128,7 @@ router.get("/:id", (req, res) => {
 });
 
 router.get("/:id/audio", (req, res, next) => {
-  const track = getStoredTrack(req.params.id);
+  const track = getStoredTrack(req.params.id, getSessionId(res));
   if (!track) {
     throw new HttpError(404, "Track tidak ditemukan atau sudah kedaluwarsa.");
   }
@@ -143,7 +148,7 @@ router.get("/:id/audio", (req, res, next) => {
 });
 
 router.get("/:id/download", (req, res, next) => {
-  const track = getStoredTrack(req.params.id);
+  const track = getStoredTrack(req.params.id, getSessionId(res));
   if (!track) {
     throw new HttpError(404, "Track tidak ditemukan atau sudah kedaluwarsa.");
   }
@@ -158,7 +163,7 @@ router.get("/:id/download", (req, res, next) => {
 });
 
 router.delete("/:id", async (req, res) => {
-  const deleted = await deleteTrack(req.params.id);
+  const deleted = await deleteTrack(req.params.id, getSessionId(res));
   if (!deleted) {
     throw new HttpError(404, "Track tidak ditemukan.");
   }
@@ -166,7 +171,7 @@ router.delete("/:id", async (req, res) => {
 });
 
 router.post("/:id/trims", (req, res) => {
-  const track = getStoredTrack(req.params.id);
+  const track = getStoredTrack(req.params.id, getSessionId(res));
   if (!track) {
     throw new HttpError(404, "Track tidak ditemukan atau sudah kedaluwarsa.");
   }
@@ -183,13 +188,17 @@ router.post("/:id/trims", (req, res) => {
     throw new HttpError(400, error instanceof Error ? error.message : "Rentang tidak valid.");
   }
 
+  const sessionId = getSessionId(res);
   const job = createJob(
     "trim",
     `Memotong ${formatTimePrecise(range.start)} - ${formatTimePrecise(range.end)}...`,
+    sessionId,
   );
-  enqueue(() => runTrim(job.id, track, range.start, range.end));
+  enqueue(() =>
+    runTrim(job.id, track, range.start, range.end, sessionId),
+  );
 
-  res.status(202).json({ job });
+  res.status(202).json({ job: toPublicJob(job) });
 });
 
 export default router;

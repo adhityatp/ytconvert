@@ -22,8 +22,11 @@ potongan MP3. Semua pemrosesan audio dilakukan di server dengan **yt-dlp** dan
 - **Download Selected MP3** — potong presisi dengan FFmpeg, progres real-time.
 - **Download Full MP3** — unduhan lagu utuh tetap tersedia.
 - **Player mini** — playback dan seek dari daftar sesi maupun editor.
+- **Tema gelap / terang** — bisa diganti dari header, preferensi disimpan di browser.
+- **Sesi terisolasi** — setiap browser/IP mendapat sesi sendiri; track, job, dan
+  hasil potongan tidak bisa diakses sesi lain.
 - **Penyimpanan sementara** — track dan hasil potongan dibersihkan otomatis.
-- **UI Bahasa Indonesia**, tema gelap, responsif desktop & mobile.
+- **UI Bahasa Indonesia**, responsif desktop & mobile.
 
 ---
 
@@ -180,6 +183,7 @@ ytconvert/
 
 | Method | Endpoint | Fungsi |
 | --- | --- | --- |
+| `GET` | `/api/session` | Pastikan cookie sesi browser sudah dibuat |
 | `GET` | `/api/health` | Status FFmpeg, ffprobe, yt-dlp |
 | `GET` | `/api/tracks` | Daftar track di sesi |
 | `POST` | `/api/tracks/youtube` | `{ url }` → job ingest |
@@ -207,6 +211,10 @@ ytconvert/
 - **Penyimpanan**: metadata track disimpan di memori; file di `storage/`.
   Restart server menghapus sesi. File yatim dan file kedaluwarsa dibersihkan
   otomatis setiap 5 menit dan saat startup.
+- **Sesi**: browser mendapat cookie `ytconvert_sid` yang bersifat `httpOnly`
+  dan hanya berlaku selama sesi browser. Cookie yang dipakai dari IP berbeda
+  akan dianggap sesi baru. Semua track, job, dan trim difilter berdasarkan
+  sesi tersebut; tidak ada data lintas pengguna yang dibagikan.
 - **Keamanan**: ID acak, path file selalu dibentuk server-side, hanya URL
   YouTube yang diterima, ukuran upload dan durasi dibatasi, hasil trim memakai
   token acak dan dihapus setelah diunduh.

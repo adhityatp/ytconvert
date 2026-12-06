@@ -55,7 +55,7 @@ export function PlayerBar() {
               onChange={(event) => seek(Number(event.target.value))}
               className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/10"
               style={{
-                background: `linear-gradient(to right, #8b5cf6 ${progress}%, rgba(255,255,255,0.1) ${progress}%)`,
+                background: `linear-gradient(to right, #8b5cf6 ${progress}%, var(--range-track, rgba(255,255,255,0.1)) ${progress}%)`,
               }}
               aria-label="Posisi playback"
             />
@@ -125,7 +125,7 @@ export function PlayerBar() {
             onChange={(event) => seek(Number(event.target.value))}
             className="h-1 w-full cursor-pointer appearance-none rounded-full"
             style={{
-              background: `linear-gradient(to right, #8b5cf6 ${progress}%, rgba(255,255,255,0.1) ${progress}%)`,
+              background: `linear-gradient(to right, #8b5cf6 ${progress}%, var(--range-track, rgba(255,255,255,0.1)) ${progress}%)`,
             }}
             aria-label="Posisi playback"
           />
