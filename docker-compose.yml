@@ -1,0 +1,24 @@
+services:
+  ytconvert:
+    build: .
+    image: ytconvert:latest
+    container_name: ytconvert
+    # Host network wajib di LXC ini (bridge networking bermasalah)
+    network_mode: host
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Override path binary di dalam container
+      YTDLP_PATH: /usr/local/bin/yt-dlp
+      FFMPEG_PATH: ffmpeg
+      FFPROBE_PATH: ffprobe
+      DATA_DIR: /app/storage
+    volumes:
+      - ./storage:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

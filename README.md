@@ -82,6 +82,66 @@ cp .env.example .env
 
 ---
 
+## Deploy Docker (Portainer / manual)
+
+Image docker sudah tersedia di repo ini. Ada dua cara:
+
+### Cara A — Portainer Stack dari Git Repo (disarankan, auto build)
+
+Portainer akan clone repo + build image + jalankan container otomatis.
+
+1. Buka **Portainer** → **Stacks** → **+ Add stack**.
+2. Bagian **Build method**, pilih **Repository**.
+3. Isi:
+   - **Repository URL**: `https://github.com/adhityatp/ytconvert`
+   - **Repository reference**: `refs/heads/main`
+   - **Compose path**: `docker-compose.yml`
+4. (Opsional) Tambah **Environment variables** di bawah jika mau override
+   konfigurasi (mis. `PORT`, `TRACK_TTL_MINUTES`). Lihat tabel
+   [Konfigurasi](#konfigurasi-env) untuk daftar lengkapnya.
+5. Klik **Deploy the stack** — tunggu build selesai (beberapa menit pertama kali).
+6. Buka aplikasi di `http://<ip-server>:3000`.
+
+**Update aplikasi** setelah ada commit baru: buka stack di Portainer →
+**Editor** → **Update and redeploy** (Portainer otomatis pull commit terbaru dan
+rebuild).
+
+**Auto-deploy setiap git push** (opsional):
+
+1. Di halaman stack Portainer, aktifkan **Webhooks** → salin URL webhook-nya.
+2. Di GitHub: repo **Settings → Webhooks → Add webhook**:
+   - **Payload URL**: URL webhook Portainer tadi
+   - **Content type**: `application/json`
+   - **Trigger on**: *Just the push event*
+3. Setiap `git push` ke `main`, Portainer otomatis redeploy stack.
+
+### Cara B — Docker manual di server
+
+```bash
+git clone https://github.com/adhityatp/ytconvert
+cd ytconvert
+docker compose up -d --build
+```
+
+Aplikasi jalan di `http://<ip-server>:3000`. Log: `docker compose logs -f`.
+
+### Catatan compose
+
+- Compose bawaan memakai `network_mode: host` (port 3000 langsung di host).
+  Jika host Anda tidak mengizinkan host network, ganti menjadi:
+
+  ```yaml
+  ports:
+    - "3000:3000"
+  ```
+
+  (hapus baris `network_mode: host`) lalu set `HOST=0.0.0.0`.
+- File sementara audio tersimpan di volume `./storage` (relatif terhadap
+  folder/stack), dibersihkan otomatis sesuai TTL di env.
+- Build membutuhkan internet (download image node, ffmpeg, dan binary yt-dlp).
+
+---
+
 ## Menjalankan
 
 ### Development
